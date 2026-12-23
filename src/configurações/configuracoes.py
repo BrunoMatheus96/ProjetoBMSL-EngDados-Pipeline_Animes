@@ -1,0 +1,10 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+# Carrega o .env pelo caminho absoluto, independente de onde o script é executado
+load_dotenv(BASE_DIR / ".env")
+
+BASE_API = os.getenv("BASE_API")
