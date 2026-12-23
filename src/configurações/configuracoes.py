@@ -8,3 +8,6 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
 
 BASE_API = os.getenv("BASE_API")
+PATH_DATA_RAW = BASE_DIR / "data" / "raw"
+
+REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "10"))
