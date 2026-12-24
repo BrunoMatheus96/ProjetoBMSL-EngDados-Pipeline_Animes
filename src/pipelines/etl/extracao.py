@@ -1,7 +1,7 @@
 import json
 import requests
 
-from src.configurações.configuracoes import PATH_DATA_RAW
+from src.configurações.configuracoes import PATH_DATA_RAW_PERSONAGENS
 from src.conectores.api_get_personagens import get_personagens
 from src.utils.utils_log import get_logger
 
@@ -9,8 +9,6 @@ log = get_logger(__name__)
 
 
 def extrair_dados()-> dict:
-    PATH_DATA_RAW_PERSONAGENS = PATH_DATA_RAW / "naruto_personagens.json"
-
     try:
         personagens_json = get_personagens()
         log.info("\n✅Extração de dados concluída com sucesso")
