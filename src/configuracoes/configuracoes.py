@@ -9,8 +9,9 @@ load_dotenv(BASE_DIR / ".env")
 
 BASE_API = os.getenv("BASE_API")
 
-PATH_DATA_RAW = BASE_DIR / "data" / "raw"
-PATH_DATA_PROCESSADO = BASE_DIR / "data" / "processed"
-PATH_DATA_RAW_PERSONAGENS = PATH_DATA_RAW / "naruto_personagens.json"
+PATH_DATA_BRONZE = BASE_DIR / "data" / "bronze"
+PATH_PERSONAGENS_JSON = PATH_DATA_BRONZE / "personagens.json"
+
+PATH_DATA_PRATA = BASE_DIR / "data" / "prata"
 
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "10"))

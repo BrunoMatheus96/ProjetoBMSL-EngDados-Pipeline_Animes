@@ -1,6 +1,6 @@
 import requests
 
-from src.configurações.configuracoes import BASE_API, REQUEST_TIMEOUT
+from src.configuracoes.configuracoes import BASE_API, REQUEST_TIMEOUT
 
 
 def get_personagens() -> dict:
