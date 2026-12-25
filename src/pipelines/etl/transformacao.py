@@ -3,23 +3,31 @@ import pandas as pd
 
 from pathlib import Path
 
-from src.configuracoes.configuracoes import PATH_DATA_PRATA, PATH_PERSONAGENS_JSON
+from src.configuracoes.configuracoes import (
+    PATH_PERSONAGENS_JSON,
+    PATH_PERSONAGENS_PARQUET,
+)
 from src.utils.utils_log import get_logger
 
 log = get_logger(__name__)
 
 colunas_traduzidas = {
     "id": "id",
+    "rank.ninjaRegistration": "registro_ninja",
     "name": "nome",
     "personal.sex": "sexo",
     "personal.clan": "cla",
-    "personal.tailedBeast": "besta_com_cauda",
+    "personal.birthdate": "aniversario",
+    "personal.age.Part I": "periodo_idade_classico",
+    "personal.age.Part II": "periodo_idade_shippuden",
+    "personal.age.Academy Graduate": "idade_de_graduacao",
     "personal.kekkeiGenkai": "kekkei_genkai",
     "personal.occupation": "ocupacoes",
     "personal.affiliation": "afiliacoes",
-    "jutsu": "jutsus",
-    "natureType": "naturezas",
-    "rank.ninjaRegistration": "registro_ninja",
+    "rank.ninjaRank.Part I": "rank_classico",
+    "rank.ninjaRank.Part II": "rank_shippuden",
+    "rank.ninjaRank.Gaiden": "rank_gaiden",
+    "personal.tailedBeast": "besta_com_cauda",
 }
 
 
@@ -37,6 +45,8 @@ def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame
 
 
 def transformar_lista_para_texto(valor):
+    if isinstance(valor, dict):
+        return "; ".join(f"{fase}: {item}" for fase, item in valor.items())
     if isinstance(valor, list):
         return ", ".join(valor)
     return valor
@@ -44,11 +54,11 @@ def transformar_lista_para_texto(valor):
 
 def transform_salvar_na_pasta_prata(
     df_transform: pd.DataFrame,
-    path: Path = PATH_PERSONAGENS_JSON,
+    path: Path = PATH_PERSONAGENS_PARQUET,
 ) -> Path:
-    """Salva o DataFrame transformado em data/prata no formato parquet."""
     path.parent.mkdir(parents=True, exist_ok=True)
     df_transform.to_parquet(path, index=False)
+
     log.info("\nℹ️Arquivo processado salvo em %s", path)
     return path
 
@@ -56,14 +66,7 @@ def transform_salvar_na_pasta_prata(
 def transformar_dados() -> pd.DataFrame:  # sem parâmetro
     df_bronze = transformar_em_dataframe()  # lê
 
-    # colunas de idade e rank, uma para cada fase
-    fases = [
-        c
-        for c in df_bronze.columns
-        if c.startswith(("personal.age.", "rank.ninjaRank."))
-    ]
-
-    df = df_bronze.reindex(columns=list(colunas_traduzidas) + fases)
+    df = df_bronze.reindex(columns=list(colunas_traduzidas))
     df = df.rename(columns=colunas_traduzidas)
     df = df.rename(
         columns=lambda c: c.replace("personal.age.", "idade_").replace(
