@@ -13,23 +13,57 @@ log = get_logger(__name__)
 
 colunas_traduzidas = {
     "id": "id",
-    "rank.ninjaRegistration": "registro_ninja",
     "name": "nome",
-    "personal.sex": "sexo",
-    "personal.clan": "cla",
+    "images": "imagens",
+
+    "debut.manga": "estreia_manga",
+    "debut.anime": "estreia_anime",
+    "debut.novel": "estreia_novel",
+    "debut.movie": "estreia_filme",
+    "debut.game": "estreia_jogo",
+    "debut.ova": "estreia_ova",
+    "debut.appearsIn": "aparece_em",
+
+    "family.father": "pai",
+    "family.mother": "mae",
+    "family.son": "filho",
+    "family.daughter": "filha",
+    "family.wife": "esposa",
+    "family.adoptive son": "filho_adotivo",
+    "family.godfather": "padrinho",
+
+    "jutsu": "jutsus",
+    "natureType": "tipos_de_natureza",
+
     "personal.birthdate": "aniversario",
+    "personal.sex": "sexo",
     "personal.age.Part I": "periodo_idade_classico",
     "personal.age.Part II": "periodo_idade_shippuden",
     "personal.age.Academy Graduate": "idade_de_graduacao",
+    "personal.height.Part I": "altura_classico",
+    "personal.height.Part II": "altura_shippuden",
+    "personal.height.Blank Period": "altura_blank_period",
+    "personal.weight.Part I": "peso_classico",
+    "personal.weight.Part II": "peso_shippuden",
+    "personal.bloodType": "tipo_sanguineo",
     "personal.kekkeiGenkai": "kekkei_genkai",
+    "personal.classification": "classificacoes",
+    "personal.tailedBeast": "besta_com_cauda",
     "personal.occupation": "ocupacoes",
     "personal.affiliation": "afiliacoes",
+    "personal.team": "times",
+    "personal.clan": "cla",
+    "personal.titles": "titulos",
+
     "rank.ninjaRank.Part I": "rank_classico",
     "rank.ninjaRank.Part II": "rank_shippuden",
     "rank.ninjaRank.Gaiden": "rank_gaiden",
-    "personal.tailedBeast": "besta_com_cauda",
-}
+    "rank.ninjaRegistration": "registro_ninja",
 
+    "tools": "ferramentas",
+    "voiceActors.japanese": "dubladores_japoneses",
+    "voiceActors.english": "dubladores_ingleses",
+}
 
 def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
 
@@ -44,9 +78,9 @@ def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame
     return df_bronze
 
 
-def transformar_lista_para_texto(valor):
+def transformar_para_texto(valor):
     if isinstance(valor, dict):
-        return "; ".join(f"{fase}: {item}" for fase, item in valor.items())
+        return ", ".join(f"{fase}: {item}" for fase, item in valor.items())
     if isinstance(valor, list):
         return ", ".join(valor)
     return valor
@@ -74,8 +108,12 @@ def transformar_dados() -> pd.DataFrame:  # sem parâmetro
         )
     )
 
+    df["imagem_1"] = df["imagens"].str[0]
+    df["imagem_2"] = df["imagens"].str[1]
+    df = df.drop(columns="imagens")
+
     for coluna in df.columns:
-        df[coluna] = df[coluna].map(transformar_lista_para_texto)
+        df[coluna] = df[coluna].map(transformar_para_texto)
 
     df = df.drop_duplicates(subset="id")
     transform_salvar_na_pasta_prata(df)  # salva
