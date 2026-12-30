@@ -4,6 +4,7 @@ import re
 
 from pathlib import Path
 
+from src.schemas import schema_bronze, schema_prata
 from src.pipelines.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
     PATH_PERSONAGENS_JSON,
@@ -197,6 +198,7 @@ def transform_salvar_na_pasta_prata(
 
 def transformar_dados() -> pd.DataFrame:  # sem parâmetro
     df_bronze = transformar_em_dataframe()  # lê
+    schema_bronze.validate(df_bronze, lazy=True)
 
     ausentes = set(colunas_traduzidas) - set(df_bronze.columns)
 
@@ -238,6 +240,8 @@ def transformar_dados() -> pd.DataFrame:  # sem parâmetro
 
     esperado = df_bronze["id"].nunique() - len(IDS_DUPLICADOS)
     validar_dados(df, esperado)
+
+    df = schema_prata.validate(df, lazy=True)
 
     transform_salvar_na_pasta_prata(df)  # salva
     log.info("\n✅Transformações realizadas com sucesso")
