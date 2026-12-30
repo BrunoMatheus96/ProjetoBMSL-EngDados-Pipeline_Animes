@@ -4,6 +4,7 @@ import re
 
 from pathlib import Path
 
+from src.pipelines.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
     PATH_PERSONAGENS_JSON,
     PATH_PERSONAGENS_PARQUET,
@@ -60,6 +61,7 @@ colunas_traduzidas = {
     "natureType": "tipos_de_natureza",
     "personal.birthdate": "aniversario",
     "personal.sex": "sexo",
+    "personal.species": "especie",
     "personal.age.Part I": "periodo_idade_classico",
     "personal.age.Part II": "periodo_idade_shippuden",
     "personal.age.Academy Graduate": "idade_de_graduacao",
@@ -134,8 +136,8 @@ def padronizar_dados(df: pd.DataFrame) -> pd.DataFrame:
         {
             "Male": "Masculino",
             "Female": "Feminino",
-            "File:Gender Various.svg Various": "Vários",
-            "File:Gender Other.svg Other": "Outro",
+            "Various": "Vários",
+            "Other": "Outro",
         }
     )
     return df
@@ -223,12 +225,19 @@ def transformar_dados() -> pd.DataFrame:  # sem parâmetro
 
     df = padronizar_dados(df)
     df = tratar_duplicacoes(df)
+    df = tipar_colunas(df)
+
+    entrada, saida = len(df_bronze), len(df)
+
+    log.info(
+        "\nℹ️Linhas: entraram %s, saíram %s, descartadas %s",
+        entrada,
+        saida,
+        entrada - saida,
+    )
 
     esperado = df_bronze["id"].nunique() - len(IDS_DUPLICADOS)
-    if len(df) != esperado:
-        raise ValueError(f"Esperado {esperado} personagens, veio {len(df)}")
-
-    df = tipar_colunas(df)
+    validar_dados(df, esperado)
 
     transform_salvar_na_pasta_prata(df)  # salva
     log.info("\n✅Transformações realizadas com sucesso")
