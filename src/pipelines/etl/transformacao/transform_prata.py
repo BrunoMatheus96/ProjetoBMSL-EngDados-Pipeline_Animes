@@ -4,9 +4,12 @@ import re
 
 from pathlib import Path
 
-from src.schemas import schema_bronze, schema_prata
+from src.schemas.schema_prata import schema_prata
+from src.schemas.schema_bronze import schema_bronze
+
 from src.pipelines.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
+    PATH_DATA_BRONZE,
     PATH_PERSONAGENS_JSON,
     PATH_PERSONAGENS_PARQUET,
 )
