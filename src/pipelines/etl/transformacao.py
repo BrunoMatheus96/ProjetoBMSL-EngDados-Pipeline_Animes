@@ -149,6 +149,39 @@ def tratar_duplicacoes(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Função auxiliar da tipar_colunas
+def extrair_numeros(valor) -> list:
+    if pd.isna(valor):
+        return []
+    texto = re.sub(r"\(.*?\)", "", valor)
+    return [float(n) for n in re.findall(r"\d+(?:\.\d+)?", texto)]
+
+
+def tipar_colunas(df: pd.DataFrame) -> pd.DataFrame:
+    # coluna: (sufixo, tipo)
+    regras = {
+        "altura_classico": ("_cm", "Float64"),
+        "altura_shippuden": ("_cm", "Float64"),
+        "altura_blank_period": ("_cm", "Float64"),
+        "peso_classico": ("_kg", "Float64"),
+        "peso_shippuden": ("_kg", "Float64"),
+        "periodo_idade_classico": ("", "Int64"),
+        "periodo_idade_shippuden": ("", "Int64"),
+        "idade_de_graduacao": ("", "Int64"),
+    }
+
+    for coluna, (sufixo, tipo) in regras.items():
+        numeros = df[coluna].map(extrair_numeros)
+        df[f"{coluna}_min{sufixo}"] = numeros.map(
+            lambda n: min(n) if n else None
+        ).astype(tipo)
+        df[f"{coluna}_max{sufixo}"] = numeros.map(
+            lambda n: max(n) if n else None
+        ).astype(tipo)
+
+    return df
+
+
 def transform_salvar_na_pasta_prata(
     df_transform: pd.DataFrame,
     path: Path = PATH_PERSONAGENS_PARQUET,
@@ -194,6 +227,8 @@ def transformar_dados() -> pd.DataFrame:  # sem parâmetro
     esperado = df_bronze["id"].nunique() - len(IDS_DUPLICADOS)
     if len(df) != esperado:
         raise ValueError(f"Esperado {esperado} personagens, veio {len(df)}")
+
+    df = tipar_colunas(df)
 
     transform_salvar_na_pasta_prata(df)  # salva
     log.info("\n✅Transformações realizadas com sucesso")
