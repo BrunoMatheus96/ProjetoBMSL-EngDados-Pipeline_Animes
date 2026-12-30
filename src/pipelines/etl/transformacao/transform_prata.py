@@ -199,8 +199,8 @@ def transform_salvar_na_pasta_prata(
     return path
 
 
-def transformar_dados() -> pd.DataFrame:  # sem parâmetro
-    df_bronze = transformar_em_dataframe()  # lê
+def transformar_dados(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
+    df_bronze = transformar_em_dataframe(path_bronze)  # lê
     schema_bronze.validate(df_bronze, lazy=True)
 
     ausentes = set(colunas_traduzidas) - set(df_bronze.columns)
