@@ -19,11 +19,11 @@ def criar_conexao_banco():
 conexao_banco = criar_conexao_banco()
 
 
-def carregar_dados(df: pd.DataFrame, tabela: str) -> None:
+def carreg_no_postgresql(df: pd.DataFrame, tabela: str) -> None:
     engine = criar_conexao_banco()  # conecta só quando for carregar
 
     df.to_sql(name=tabela, con=engine, if_exists="replace", index=False)
-    log.info("\n✅Dados carregados com sucesso")
+    log.info("\n✅Dados carregados com sucesso no banco de dados")
 
     with engine.connect() as conexao:
         total = conexao.execute(text(f'SELECT COUNT(*) FROM "{tabela}"')).scalar()

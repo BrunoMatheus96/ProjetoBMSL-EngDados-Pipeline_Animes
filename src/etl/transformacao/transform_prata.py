@@ -6,10 +6,8 @@ from pathlib import Path
 
 from src.schemas.schema_prata import schema_prata
 from src.schemas.schema_bronze import schema_bronze
-
-from src.pipelines.etl.validacoes import validar_dados
+from src.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
-    PATH_DATA_BRONZE,
     PATH_PERSONAGENS_JSON,
     PATH_PERSONAGENS_PARQUET,
 )
@@ -199,7 +197,7 @@ def transform_salvar_na_pasta_prata(
     return path
 
 
-def transformar_dados(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
+def transform_prata(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
     df_bronze = transformar_em_dataframe(path_bronze)  # lê
     schema_bronze.validate(df_bronze, lazy=True)
 

@@ -1,8 +1,8 @@
-from src.pipelines.pipeline import rodar_pipeline
+from src.pipelines.pipe_ingestao_bronze import ingerir_bronze
 
 
 def main():
-    rodar_pipeline()
+    ingerir_bronze()
 
 
 if __name__ == "__main__":
