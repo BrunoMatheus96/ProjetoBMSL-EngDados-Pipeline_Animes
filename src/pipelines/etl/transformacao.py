@@ -1,5 +1,6 @@
 import json
 import pandas as pd
+import re
 
 from pathlib import Path
 
@@ -11,11 +12,36 @@ from src.utils.utils_log import get_logger
 
 log = get_logger(__name__)
 
+IDS_DUPLICADOS = [1189, 1190]  # Soul Tao, mesma imagem do id 1168
+
+conjunto_essencial = {
+    "id",
+    "name",
+    "personal.birthdate",
+    "personal.sex",
+    "family.father",
+    "family.mother",
+    "family.son",
+    "family.daughter",
+    "family.wife",
+    "family.adoptive son",
+    "family.godfather",
+    "personal.age.Part I",
+    "personal.age.Part II",
+    "personal.age.Academy Graduate",
+    "personal.kekkeiGenkai",
+    "personal.tailedBeast",
+    "personal.clan",
+    "rank.ninjaRank.Part I",
+    "rank.ninjaRank.Part II",
+    "rank.ninjaRank.Gaiden",
+    "rank.ninjaRegistration",
+}
+
 colunas_traduzidas = {
     "id": "id",
     "name": "nome",
     "images": "imagens",
-
     "debut.manga": "estreia_manga",
     "debut.anime": "estreia_anime",
     "debut.novel": "estreia_novel",
@@ -23,7 +49,6 @@ colunas_traduzidas = {
     "debut.game": "estreia_jogo",
     "debut.ova": "estreia_ova",
     "debut.appearsIn": "aparece_em",
-
     "family.father": "pai",
     "family.mother": "mae",
     "family.son": "filho",
@@ -31,10 +56,8 @@ colunas_traduzidas = {
     "family.wife": "esposa",
     "family.adoptive son": "filho_adotivo",
     "family.godfather": "padrinho",
-
     "jutsu": "jutsus",
     "natureType": "tipos_de_natureza",
-
     "personal.birthdate": "aniversario",
     "personal.sex": "sexo",
     "personal.age.Part I": "periodo_idade_classico",
@@ -54,16 +77,15 @@ colunas_traduzidas = {
     "personal.team": "times",
     "personal.clan": "cla",
     "personal.titles": "titulos",
-
     "rank.ninjaRank.Part I": "rank_classico",
     "rank.ninjaRank.Part II": "rank_shippuden",
     "rank.ninjaRank.Gaiden": "rank_gaiden",
     "rank.ninjaRegistration": "registro_ninja",
-
     "tools": "ferramentas",
     "voiceActors.japanese": "dubladores_japoneses",
     "voiceActors.english": "dubladores_ingleses",
 }
+
 
 def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
 
@@ -78,12 +100,53 @@ def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame
     return df_bronze
 
 
-def transformar_para_texto(valor):
+def limpar_item(item: str) -> str:
+    if item.lstrip().startswith("<a "):
+        return ""
+    item = re.sub(r"File:.*?\.(?:svg|png)\s*", "", item)
+    item = re.sub(r'"[^"]*" is not in the list.*', "", item, flags=re.DOTALL)
+    return item.strip()
+
+
+def achatar_estruturas_aninhadas(valor):
     if isinstance(valor, dict):
         return ", ".join(f"{fase}: {item}" for fase, item in valor.items())
     if isinstance(valor, list):
-        return ", ".join(valor)
+        itens = [limpar_item(item) for item in valor]
+        return ", ".join(item for item in itens if item)
+    if isinstance(valor, str):
+        return limpar_item(valor)
     return valor
+
+
+def limpar_texto(valor):
+    if isinstance(valor, str):
+        return " ".join(valor.split())
+    return valor
+
+
+def padronizar_dados(df: pd.DataFrame) -> pd.DataFrame:
+    for coluna in df.columns:
+        df[coluna] = df[coluna].map(limpar_texto)
+
+    df = df.replace("", pd.NA)
+    df["sexo"] = df["sexo"].replace(
+        {
+            "Male": "Masculino",
+            "Female": "Feminino",
+            "File:Gender Various.svg Various": "Vários",
+            "File:Gender Other.svg Other": "Outro",
+        }
+    )
+    return df
+
+
+def tratar_duplicacoes(df: pd.DataFrame) -> pd.DataFrame:
+    antes = len(df)
+    df = df.drop_duplicates(subset="id")
+    df = df[~df["id"].isin(IDS_DUPLICADOS)]
+    log.info("Duplicatas removidas: %s", antes - len(df))
+    return df
 
 
 def transform_salvar_na_pasta_prata(
@@ -100,6 +163,16 @@ def transform_salvar_na_pasta_prata(
 def transformar_dados() -> pd.DataFrame:  # sem parâmetro
     df_bronze = transformar_em_dataframe()  # lê
 
+    ausentes = set(colunas_traduzidas) - set(df_bronze.columns)
+
+    if ausentes:
+        log.warning("\n⚠️Colunas ausentes na origem: %s", sorted(ausentes))
+
+    if conjunto_essencial & ausentes:
+        raise ValueError(
+            f"Colunas essenciais ausentes: {conjunto_essencial & ausentes}"
+        )
+
     df = df_bronze.reindex(columns=list(colunas_traduzidas))
     df = df.rename(columns=colunas_traduzidas)
     df = df.rename(
@@ -113,9 +186,15 @@ def transformar_dados() -> pd.DataFrame:  # sem parâmetro
     df = df.drop(columns="imagens")
 
     for coluna in df.columns:
-        df[coluna] = df[coluna].map(transformar_para_texto)
+        df[coluna] = df[coluna].map(achatar_estruturas_aninhadas)
 
-    df = df.drop_duplicates(subset="id")
+    df = padronizar_dados(df)
+    df = tratar_duplicacoes(df)
+
+    esperado = df_bronze["id"].nunique() - len(IDS_DUPLICADOS)
+    if len(df) != esperado:
+        raise ValueError(f"Esperado {esperado} personagens, veio {len(df)}")
+
     transform_salvar_na_pasta_prata(df)  # salva
     log.info("\n✅Transformações realizadas com sucesso")
     return df
