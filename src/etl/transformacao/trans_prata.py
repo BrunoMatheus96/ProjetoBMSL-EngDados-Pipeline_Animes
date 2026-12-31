@@ -9,7 +9,7 @@ from src.schemas.schema_prata import schema_prata
 from src.schemas.schema_bronze import schema_bronze
 from src.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
-    PATH_PERSONAGENS_JSON
+    PATH_DATA_BRONZE
 )
 from src.utils.utils_log import get_logger
 
@@ -91,7 +91,7 @@ colunas_traduzidas = {
 }
 
 
-def transformar_em_dataframe(path: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
+def transformar_em_dataframe(path: Path = PATH_DATA_BRONZE) -> pd.DataFrame:
 
     if not path.is_file():
         raise FileNotFoundError(f"Arquivo não encontrado: {path}")
@@ -186,7 +186,7 @@ def tipar_colunas(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def transform_prata(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
+def transform_prata(path_bronze: Path = PATH_DATA_BRONZE) -> pd.DataFrame:
     df_bronze = transformar_em_dataframe(path_bronze)  # lê
     schema_bronze.validate(df_bronze, lazy=True)
 
