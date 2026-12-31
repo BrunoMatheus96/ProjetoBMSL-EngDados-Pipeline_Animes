@@ -4,12 +4,12 @@ import re
 
 from pathlib import Path
 
+from src.etl.carregamento.carreg_prata import carreg_na_prata
 from src.schemas.schema_prata import schema_prata
 from src.schemas.schema_bronze import schema_bronze
 from src.etl.validacoes import validar_dados
 from src.configuracoes.configuracoes import (
-    PATH_PERSONAGENS_JSON,
-    PATH_PERSONAGENS_PARQUET,
+    PATH_PERSONAGENS_JSON
 )
 from src.utils.utils_log import get_logger
 
@@ -186,17 +186,6 @@ def tipar_colunas(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def transform_salvar_na_pasta_prata(
-    df_transform: pd.DataFrame,
-    path: Path = PATH_PERSONAGENS_PARQUET,
-) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    df_transform.to_parquet(path, index=False)
-
-    log.info("\nℹ️Arquivo processado salvo em %s", path)
-    return path
-
-
 def transform_prata(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
     df_bronze = transformar_em_dataframe(path_bronze)  # lê
     schema_bronze.validate(df_bronze, lazy=True)
@@ -244,6 +233,6 @@ def transform_prata(path_bronze: Path = PATH_PERSONAGENS_JSON) -> pd.DataFrame:
 
     df = schema_prata.validate(df, lazy=True)
 
-    transform_salvar_na_pasta_prata(df)  # salva
+    carreg_na_prata(df)  # salva
     log.info("\n✅Transformações realizadas com sucesso")
     return df
