@@ -16,9 +16,6 @@ def criar_conexao_banco():
     )
 
 
-conexao_banco = criar_conexao_banco()
-
-
 def carreg_no_postgresql(df: pd.DataFrame, tabela: str) -> None:
     engine = criar_conexao_banco()  # conecta só quando for carregar
 

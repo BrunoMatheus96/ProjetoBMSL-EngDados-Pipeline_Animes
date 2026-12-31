@@ -9,11 +9,12 @@ load_dotenv(BASE_DIR / ".env")
 
 BASE_API = os.getenv("BASE_API")
 
-PATH_DATA_BRONZE = BASE_DIR / "data" / "bronze"
-PATH_PERSONAGENS_JSON = PATH_DATA_BRONZE / "personagens.json"
+PATH_DATA_BRONZE = BASE_DIR / "data" / "bronze" / "ingestao_personagens.json"
 
-PATH_DATA_PRATA = BASE_DIR / "data" / "prata"
-PATH_PERSONAGENS_PARQUET = PATH_DATA_PRATA / "personagens.parquet"
+PATH_DATA_PRATA = BASE_DIR / "data" / "prata" / "prata_personagens.parquet"
+
+PATH_ENTREGAS = BASE_DIR / "data" / "entregas"
+PATH_CSV_POR_CLA = PATH_ENTREGAS / "ouro_personagens_por_cla.csv"
 
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "10"))
 
